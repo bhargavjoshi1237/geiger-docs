@@ -31,7 +31,6 @@ export function Header({ dashboardHref = "/org" }) {
 
   return (
     <SuiteHeader
-      label="Geiger Docs"
       logoSrc={`${BASE_PATH}/logo1.svg`}
       homeHref={BASE_PATH || "/"}
       userId={user?.id}
