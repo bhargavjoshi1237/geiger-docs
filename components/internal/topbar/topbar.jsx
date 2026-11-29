@@ -9,6 +9,7 @@ import { useWorkspaceUrl } from "@/lib/hooks/use-workspace-url";
 import { useVisibleNav } from "@/lib/hooks/use-visible-nav";
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+const DASH_ORIGIN = (process.env.NEXT_PUBLIC_DASH_ORIGIN || "").replace(/\/+$/, "");
 
 export function Topbar() {
   const { setTab } = useWorkspaceUrl();
@@ -20,6 +21,7 @@ export function Topbar() {
         label="Docs"
         logoSrc={`${BASE_PATH}/logo1.svg`}
         homeHref={BASE_PATH || "/"}
+        helpHref={`${DASH_ORIGIN}/help`}
         searchPlaceholder="Search Docs..."
         searchNav={visibleNav}
         searchRecentsKey="geiger:docs:search-recents"
