@@ -13,13 +13,13 @@ import {
   Loader2,
   Lock,
   MessageSquare,
-  MoreHorizontal,
   Save,
   Share2,
   Signature,
   Trash2,
 } from "lucide-react";
 import {
+  ActionMenu,
   Badge,
   Button,
   Dialog,
@@ -28,19 +28,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
   LoadingArea,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
 } from "@geiger/ui";
 import { EmptyState, InlineTitleInput, StatusPill } from "@/components/internal/shared/screen_kit";
 import { MainScreenWrapper } from "@/components/internal/shared/screen_wrappers";
+import { EditorHeader, EditorShell } from "@/components/internal/shared/editor_shell";
 import { registerNavigationGuard, useWorkspaceUrl } from "@/lib/hooks/use-workspace-url";
 import { getUser } from "@/lib/supabase/user";
 import { updateDocument } from "@/lib/supabase/documents";
@@ -67,18 +59,37 @@ import { CommentsTab } from "@/components/internal/screens/documents/detail/comm
 import { SigningTab } from "@/components/internal/screens/documents/detail/signing_tab";
 import { copyPublicLink } from "@/components/internal/screens/documents/detail/utils";
 
-const TABS = [
-  { value: "content", label: "Content", icon: FileText },
-  { value: "details", label: "Details", icon: Info },
-  { value: "history", label: "History", icon: History },
-  { value: "sharing", label: "Sharing", icon: Share2 },
-  { value: "signing", label: "Signing", icon: Signature },
-  { value: "comments", label: "Comments", icon: MessageSquare },
+// Editor sections; Content and Signing render their own header (they carry section actions).
+const NAV = [
+  { key: "content", label: "Content", icon: FileText, ownHeader: true },
+  {
+    key: "details",
+    label: "Details",
+    icon: Info,
+    desc: "Status, collection and access, plus when this document was created and last changed.",
+  },
+  {
+    key: "history",
+    label: "History",
+    icon: History,
+    desc: "Every saved version. Preview one, or restore it as the current content.",
+  },
+  {
+    key: "sharing",
+    label: "Sharing",
+    icon: Share2,
+    desc: "Choose who can open this document, and manage its public link.",
+  },
+  { key: "signing", label: "Signing", icon: Signature, ownHeader: true },
+  {
+    key: "comments",
+    label: "Comments",
+    icon: MessageSquare,
+    desc: "Discuss this document with everyone who can open it.",
+  },
 ];
 
-const PRIMARY = "bg-primary text-primary-foreground hover:bg-primary/90";
-
-// Tabbed document editor; keyed by id so all editor state resets when another document opens.
+// Document editor in the suite EditorShell; keyed by id so all editor state resets when another document opens.
 export function DocumentDetailScreen(props) {
   if (!props.document) return null;
   return <DocumentEditor key={props.document.id} {...props} />;
@@ -93,8 +104,7 @@ function DocumentEditor({
   onDelete,
   onDuplicate,
 }) {
-  const { section, setSection } = useWorkspaceUrl();
-  const active = TABS.some((tab) => tab.value === section) ? section : "content";
+  const { setSection } = useWorkspaceUrl();
 
   // Local copy is the editor's source of truth; every change is mirrored to the list via onChange.
   const [doc, setDoc] = useState(document);
@@ -282,16 +292,7 @@ function DocumentEditor({
     onDelete?.(doc.id);
   };
 
-  const backLink = (
-    <button
-      type="button"
-      onClick={handleBack}
-      className="mb-2 inline-flex items-center gap-1.5 text-sm font-medium text-text-secondary transition-colors hover:text-foreground"
-    >
-      <ArrowLeft className="h-3.5 w-3.5" />
-      Documents
-    </button>
-  );
+  const back = { label: "Documents", onClick: handleBack };
 
   if (!ready) {
     return (
@@ -304,20 +305,18 @@ function DocumentEditor({
   if (access === "none") {
     return (
       <MainScreenWrapper>
-        <div>
-          {backLink}
-          <EmptyState
-            icon={Lock}
-            title="You don't have access to this document"
-            description="It's shared with specific people. Ask its owner to add you."
-            className="rounded-xl border border-border bg-surface-subtle"
-            action={
-              <Button variant="outline" onClick={onBack}>
-                <ArrowLeft className="h-4 w-4" /> Back to documents
-              </Button>
-            }
-          />
-        </div>
+        <EditorHeader back={back} title="Restricted document" />
+        <EmptyState
+          icon={Lock}
+          title="You don't have access to this document"
+          description="It's shared with specific people. Ask its owner to add you."
+          className="rounded-xl border border-border bg-surface-subtle"
+          action={
+            <Button variant="outline" onClick={onBack}>
+              <ArrowLeft className="h-4 w-4" /> Back to documents
+            </Button>
+          }
+        />
       </MainScreenWrapper>
     );
   }
@@ -325,174 +324,71 @@ function DocumentEditor({
   const isPublic = doc.shareMode === "public";
   const ShareIcon = share.icon;
 
-  return (
-    <MainScreenWrapper>
-      <div className="border-b border-border pb-6">
-        {backLink}
-        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-          <div className="min-w-0 flex-1">
-            <div className="flex min-h-9 flex-wrap items-center gap-2.5">
-              {contentEditable ? (
-                <InlineTitleInput
-                  value={titleDraft ?? doc.title}
-                  onChange={(e) => setTitleDraft(e.target.value)}
-                  onBlur={commitTitle}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") e.currentTarget.blur();
-                    if (e.key === "Escape") {
-                      skipTitleCommit.current = true;
-                      e.currentTarget.blur();
-                    }
-                  }}
-                  maxLength={200}
-                  aria-label="Document title"
-                  className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl"
-                />
-              ) : (
-                <h1 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
-                  {doc.title || "Untitled"}
-                </h1>
-              )}
-              <StatusPill status={doc.status} map={DOCUMENT_STATUS_MAP} />
-              {doc.signing?.status ? (
-                <StatusPill status={doc.signing.status} map={SIGNING_STATUS_MAP} />
-              ) : null}
-            </div>
-            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-muted-foreground">
-              {editable && locked ? (
-                <span className="inline-flex items-center gap-1.5">
-                  <Lock className="h-3.5 w-3.5" />
-                  {doc.signing.status === "completed" ? "Signed, read-only" : "Locked for signing"}
-                </span>
-              ) : editable ? (
-                <SaveIndicator saving={saving} dirty={dirty} />
-              ) : (
-                <Badge variant="outline">{ACCESS_LABELS[access]}</Badge>
-              )}
-              <span title={formatDate(doc.updatedAt)}>Updated {formatRelative(doc.updatedAt)}</span>
-              <span className="inline-flex items-center gap-1.5">
-                <ShareIcon className="h-3.5 w-3.5" />
-                {share.label}
-              </span>
-            </div>
-          </div>
+  const title = contentEditable ? (
+    <InlineTitleInput
+      value={titleDraft ?? doc.title}
+      onChange={(e) => setTitleDraft(e.target.value)}
+      onBlur={commitTitle}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") e.currentTarget.blur();
+        if (e.key === "Escape") {
+          skipTitleCommit.current = true;
+          e.currentTarget.blur();
+        }
+      }}
+      maxLength={200}
+      aria-label="Document title"
+      className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl"
+    />
+  ) : (
+    doc.title || "Untitled"
+  );
 
-          <div className="flex min-h-9 shrink-0 flex-wrap items-center gap-2">
-            {contentEditable ? (
-              <Button className={PRIMARY} onClick={() => saveContent()} disabled={!dirty || saving}>
-                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                Save
-              </Button>
-            ) : null}
-            {isPublic || editable || onDuplicate ? (
-              <DropdownMenu modal={false}>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label="Document actions"
-                    className="border-border bg-transparent text-muted-foreground hover:bg-surface-active hover:text-foreground"
-                  >
-                    <MoreHorizontal className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-48 border-border bg-surface-subtle">
-                  {isPublic ? (
-                    <DropdownMenuItem onSelect={() => copyPublicLink(doc.id)}>
-                      <Link2 />
-                      Copy public link
-                    </DropdownMenuItem>
-                  ) : null}
-                  {onDuplicate ? (
-                    <DropdownMenuItem onSelect={duplicate}>
-                      <Copy />
-                      Duplicate
-                    </DropdownMenuItem>
-                  ) : null}
-                  {(isPublic || onDuplicate) && deletable ? <DropdownMenuSeparator /> : null}
-                  {deletable ? (
-                    <DropdownMenuItem
-                      variant="destructive"
-                      onSelect={() => setConfirm("delete")}
-                      className="text-red-400 focus:bg-red-500/10"
-                    >
-                      <Trash2 />
-                      Delete
-                    </DropdownMenuItem>
-                  ) : null}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : null}
-          </div>
-        </div>
-      </div>
+  const meta = (
+    <>
+      {editable && locked ? (
+        <span className="inline-flex items-center gap-1.5">
+          <Lock className="h-3.5 w-3.5" />
+          {doc.signing.status === "completed" ? "Signed, read-only" : "Locked for signing"}
+        </span>
+      ) : editable ? (
+        <SaveIndicator saving={saving} dirty={dirty} />
+      ) : (
+        <Badge variant="outline">{ACCESS_LABELS[access]}</Badge>
+      )}
+      <span title={formatDate(doc.updatedAt)}>Updated {formatRelative(doc.updatedAt)}</span>
+      <span className="inline-flex items-center gap-1.5">
+        <ShareIcon className="h-3.5 w-3.5" />
+        {share.label}
+      </span>
+    </>
+  );
 
-      <Tabs value={active} onValueChange={setSection} className="gap-6">
-        <TabsList className="max-w-full justify-start overflow-x-auto">
-          {TABS.map(({ value, label, icon: Icon }) => (
-            <TabsTrigger key={value} value={value} className="flex-none">
-              <Icon />
-              {label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+  const actions = (
+    <>
+      {contentEditable ? (
+        <Button onClick={() => saveContent()} disabled={!dirty || saving}>
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+          Save
+        </Button>
+      ) : null}
+      <ActionMenu
+        label="Document actions"
+        modal={false}
+        triggerClassName="size-9 border border-border"
+        contentClassName="w-48"
+        items={[
+          isPublic && { icon: Link2, label: "Copy public link", onSelect: () => copyPublicLink(doc.id) },
+          onDuplicate && { icon: Copy, label: "Duplicate", onSelect: duplicate },
+          { separator: true },
+          deletable && { icon: Trash2, label: "Delete", destructive: true, onSelect: () => setConfirm("delete") },
+        ]}
+      />
+    </>
+  );
 
-        <TabsContent value="content">
-          <ContentTab
-            draft={draft}
-            onDraftChange={setDraft}
-            editable={editable}
-            lock={locked ? doc.signing.status : null}
-            onOpenSigning={() => setSection("signing")}
-            onDuplicate={onDuplicate ? duplicate : undefined}
-          />
-        </TabsContent>
-        <TabsContent value="details">
-          <DetailsTab
-            document={doc}
-            collections={collections}
-            editable={editable}
-            access={access}
-            onPersist={persist}
-          />
-        </TabsContent>
-        <TabsContent value="history">
-          <HistoryTab
-            document={doc}
-            editable={contentEditable}
-            dirty={dirty}
-            versionKey={versionKey}
-            onRestore={restoreVersion}
-          />
-        </TabsContent>
-        <TabsContent value="sharing">
-          <SharingTab
-            document={doc}
-            settings={settings}
-            access={access}
-            user={user}
-            members={members}
-            membersReady={membersReady}
-            setMembers={setMembers}
-            onPersist={persist}
-          />
-        </TabsContent>
-        <TabsContent value="signing">
-          <SigningTab
-            document={doc}
-            editable={editable}
-            isOwner={access === "owner"}
-            dirty={dirty}
-            saving={saving}
-            onSave={() => saveContent()}
-            onSigningChange={applySigning}
-          />
-        </TabsContent>
-        <TabsContent value="comments">
-          <CommentsTab document={doc} user={user} access={access} />
-        </TabsContent>
-      </Tabs>
-
+  const dialogs = (
+    <>
       <Dialog open={confirm === "delete"} onOpenChange={(open) => !open && setConfirm(null)}>
         <DialogContent className="bg-background sm:max-w-md">
           <DialogHeader>
@@ -529,14 +425,93 @@ function DocumentEditor({
             <Button variant="outline" onClick={discardAndClose} disabled={saving}>
               Discard
             </Button>
-            <Button className={PRIMARY} onClick={saveAndClose} disabled={saving}>
+            <Button onClick={saveAndClose} disabled={saving}>
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               Save &amp; close
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </MainScreenWrapper>
+    </>
+  );
+
+  return (
+    <EditorShell
+      back={back}
+      title={title}
+      status={doc.status}
+      statusMap={DOCUMENT_STATUS_MAP}
+      badges={
+        doc.signing?.status ? <StatusPill status={doc.signing.status} map={SIGNING_STATUS_MAP} /> : null
+      }
+      meta={meta}
+      actions={actions}
+      nav={NAV}
+      after={dialogs}
+    >
+      {({ active }) => {
+        switch (active) {
+          case "details":
+            return (
+              <DetailsTab
+                document={doc}
+                collections={collections}
+                editable={editable}
+                access={access}
+                onPersist={persist}
+              />
+            );
+          case "history":
+            return (
+              <HistoryTab
+                document={doc}
+                editable={contentEditable}
+                dirty={dirty}
+                versionKey={versionKey}
+                onRestore={restoreVersion}
+              />
+            );
+          case "sharing":
+            return (
+              <SharingTab
+                document={doc}
+                settings={settings}
+                access={access}
+                user={user}
+                members={members}
+                membersReady={membersReady}
+                setMembers={setMembers}
+                onPersist={persist}
+              />
+            );
+          case "signing":
+            return (
+              <SigningTab
+                document={doc}
+                editable={editable}
+                isOwner={access === "owner"}
+                dirty={dirty}
+                saving={saving}
+                onSave={() => saveContent()}
+                onSigningChange={applySigning}
+              />
+            );
+          case "comments":
+            return <CommentsTab document={doc} user={user} access={access} />;
+          default:
+            return (
+              <ContentTab
+                draft={draft}
+                onDraftChange={setDraft}
+                editable={editable}
+                lock={locked ? doc.signing.status : null}
+                onOpenSigning={() => setSection("signing")}
+                onDuplicate={onDuplicate ? duplicate : undefined}
+              />
+            );
+        }
+      }}
+    </EditorShell>
   );
 }
 

@@ -269,7 +269,7 @@ export function CollectionsScreen() {
   ];
 
   const newButton = (
-    <Button className="bg-primary text-primary-foreground hover:bg-primary/90" onClick={openCreate}>
+    <Button onClick={openCreate}>
       <Plus className="h-4 w-4" /> New collection
     </Button>
   );

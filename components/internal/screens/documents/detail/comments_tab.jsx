@@ -86,7 +86,7 @@ export function CommentsTab({ document, user, access }) {
 
   return (
     <SectionCard
-      title="Comments"
+      title="Discussion"
       description={
         loading ? "Loading the thread…" : `${count} ${count === 1 ? "comment" : "comments"}`
       }
@@ -161,7 +161,6 @@ export function CommentsTab({ document, user, access }) {
             <Button
               onClick={post}
               disabled={!body.trim() || posting}
-              className="bg-primary text-primary-foreground hover:bg-primary/90"
             >
               {posting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
               Post

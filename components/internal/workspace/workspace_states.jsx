@@ -18,7 +18,6 @@ export function NoProjectsState() {
         description="A project holds your documents, collections and templates. Create one to get started."
         action={
           <Button
-            className="bg-primary text-primary-foreground hover:bg-primary/90"
             onClick={() => setCreateOpen(true)}
           >
             <Plus className="h-4 w-4" /> Create project

@@ -299,7 +299,6 @@ export function SharingTab({
               </Select>
               <Button
                 type="submit"
-                className="bg-primary text-primary-foreground hover:bg-primary/90"
                 disabled={!email.trim()}
               >
                 <UserPlus className="h-4 w-4" />

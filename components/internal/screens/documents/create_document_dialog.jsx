@@ -172,7 +172,6 @@ export function CreateDocumentDialog({
             Cancel
           </Button>
           <Button
-            className="bg-primary text-primary-foreground hover:bg-primary/90"
             onClick={submit}
             disabled={pending}
           >

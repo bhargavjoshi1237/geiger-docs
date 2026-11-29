@@ -14,8 +14,9 @@ and the shared kit (`components/internal/shared`).
 | Sidebar nav entries | `components/internal/sidebar/sidebar_nav.jsx` | `title` must match registry key |
 | Shared screen primitives | `components/internal/shared/screen_kit.jsx` | `ScreenHeader`, `StatsBar`, `DataTable`… |
 | Page-width wrappers | `components/internal/shared/screen_wrappers.jsx` | `MainScreenWrapper`, `SecondaryScreenWrapper` |
+| Detail editor frame | `components/internal/shared/editor_shell.jsx` | `EditorShell` (header + right-side section nav), `EditorHeader` |
 | Lookups & formatters | `components/internal/screens/<area>/constants.js` | status/type `*_MAP`, `*_FILTER_OPTIONS`, `formatDate`/`currency` |
-| shadcn primitives | `components/ui/*` | `@/components/ui/<name>` |
+| UI primitives (shadcn) | `@geiger/ui` | `import { Button } from "@geiger/ui"` — no local `components/ui` |
 | Permissions catalog | `lib/rbac.js` | `WORKSPACE_PERMISSIONS`, dot-namespaced keys |
 | Supabase client | `lib/supabase/client.js` | `createClient()` (browser, activity-tracked) |
 | Data layer (per area) | `lib/supabase/<area>.js` | `list*/get*/create*/update*/softDelete*`, `normalize*/toRow` |

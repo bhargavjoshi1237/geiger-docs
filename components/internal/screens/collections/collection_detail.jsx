@@ -6,12 +6,12 @@ import { Button } from "@geiger/ui";
 import {
   DataTable,
   EmptyState,
-  ScreenHeader,
   SearchInput,
   StatusPill,
   Toolbar,
 } from "@/components/internal/shared/screen_kit";
 import { MainScreenWrapper } from "@/components/internal/shared/screen_wrappers";
+import { EditorHeader } from "@/components/internal/shared/editor_shell";
 import {
   DOCUMENT_STATUS_MAP,
   formatDate,
@@ -21,19 +21,6 @@ import {
 
 const OUTLINE_BUTTON =
   "border-border bg-transparent text-muted-foreground hover:bg-surface-active hover:text-foreground";
-
-function BackButton({ onClick }) {
-  return (
-    <Button
-      variant="ghost"
-      size="sm"
-      onClick={onClick}
-      className="-ml-2 mb-2 text-text-secondary hover:bg-transparent hover:text-foreground"
-    >
-      <ArrowLeft className="h-3.5 w-3.5" /> Collections
-    </Button>
-  );
-}
 
 function plural(count, word) {
   return `${count} ${word}${count === 1 ? "" : "s"}`;
@@ -49,6 +36,7 @@ export function CollectionDetailScreen({
   onBrowseDocuments,
 }) {
   const [search, setSearch] = useState("");
+  const back = { label: "Collections", onClick: onBack };
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -59,20 +47,18 @@ export function CollectionDetailScreen({
   if (!collection) {
     return (
       <MainScreenWrapper>
-        <div>
-          <BackButton onClick={onBack} />
-          <ScreenHeader
-            title="Collection not found"
-            description="It may have been deleted, or the link points to a collection in another project."
-          />
-        </div>
+        <EditorHeader
+          back={back}
+          title="Collection not found"
+          meta="It may have been deleted, or the link points to a collection in another project."
+        />
         <div className="rounded-xl border border-border bg-surface-subtle">
           <EmptyState
             icon={FolderX}
             title="This collection isn't available"
             description="Head back to your collections to pick another one."
             action={
-              <Button className="bg-primary text-primary-foreground hover:bg-primary/90" onClick={onBack}>
+              <Button onClick={onBack}>
                 <ArrowLeft className="h-4 w-4" /> Back to collections
               </Button>
             }
@@ -127,7 +113,6 @@ export function CollectionDetailScreen({
       description="Open a document in the Documents tab and set its collection on the Details tab."
       action={
         <Button
-          className="bg-primary text-primary-foreground hover:bg-primary/90"
           onClick={onBrowseDocuments}
         >
           <FileText className="h-4 w-4" /> Go to Documents
@@ -138,18 +123,16 @@ export function CollectionDetailScreen({
 
   return (
     <MainScreenWrapper>
-      <div>
-        <BackButton onClick={onBack} />
-        <ScreenHeader
-          title={collection.name || "Untitled collection"}
-          description={collection.description || "No description yet."}
-          actions={
-            <Button variant="outline" className={OUTLINE_BUTTON} onClick={onRename}>
-              <Pencil className="h-4 w-4" /> Rename
-            </Button>
-          }
-        />
-      </div>
+      <EditorHeader
+        back={back}
+        title={collection.name || "Untitled collection"}
+        meta={collection.description || "No description yet."}
+        actions={
+          <Button variant="outline" className={OUTLINE_BUTTON} onClick={onRename}>
+            <Pencil className="h-4 w-4" /> Rename
+          </Button>
+        }
+      />
 
       <Toolbar>
         <p className="text-sm text-text-secondary">

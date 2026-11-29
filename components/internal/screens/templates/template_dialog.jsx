@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
   Input,
+  Label,
   Textarea,
 } from "@geiger/ui";
 import { Field, SegmentedTabs } from "@/components/internal/shared/screen_kit";
@@ -102,9 +103,9 @@ function TemplateForm({ template, onCancel, onSave }) {
 
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-3">
-            <label htmlFor="template-body" className="text-sm font-medium text-muted-foreground">
+            <Label htmlFor="template-body" className="text-muted-foreground">
               Body
-            </label>
+            </Label>
             <SegmentedTabs tabs={BODY_TABS} value={mode} onChange={setMode} className="w-auto" />
           </div>
           {mode === "write" ? (
@@ -141,7 +142,7 @@ function TemplateForm({ template, onCancel, onSave }) {
         <Button variant="ghost" onClick={onCancel}>
           Cancel
         </Button>
-        <Button className="bg-primary text-primary-foreground hover:bg-primary/90" onClick={submit}>
+        <Button onClick={submit}>
           {editing ? "Save changes" : "Create template"}
         </Button>
       </DialogFooter>

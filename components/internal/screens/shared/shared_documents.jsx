@@ -248,7 +248,6 @@ export function SharedScreen() {
                   description="Documents stay in the workspace until you share them. Open a document and use its Sharing tab to publish a public link or invite specific people."
                   action={
                     <Button
-                      className="bg-primary text-primary-foreground hover:bg-primary/90"
                       onClick={() => setTab("Documents")}
                     >
                       <FileText className="h-4 w-4" /> Go to Documents

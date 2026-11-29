@@ -52,7 +52,6 @@ import { listSigningRequests } from "@/lib/supabase/signing";
 import { cn } from "@/lib/utils";
 import { SendForSignatureDialog } from "./send_for_signature_dialog";
 
-const PRIMARY = "bg-primary text-primary-foreground hover:bg-primary/90";
 const NOT_CONFIGURED_MESSAGE = "Signing isn't set up yet. Ask an admin to connect Documenso and its webhook.";
 const FALLBACK_ERROR = "Something went wrong. Please try again.";
 
@@ -244,7 +243,7 @@ export function SigningTab({ document, editable, isOwner, dirty, saving, onSave,
   const canForceClose = Boolean(isOwner) && !configured && isOpenStatus(latest?.status);
 
   const sendButton = (
-    <Button className={PRIMARY} onClick={startSend} disabled={saving}>
+    <Button onClick={startSend} disabled={saving}>
       <Send className="h-4 w-4" />
       Send for signature
     </Button>
@@ -366,7 +365,7 @@ export function SigningTab({ document, editable, isOwner, dirty, saving, onSave,
             <Button variant="ghost" onClick={() => setSaveFirstOpen(false)} disabled={saving}>
               Cancel
             </Button>
-            <Button className={PRIMARY} onClick={saveAndContinue} disabled={saving}>
+            <Button onClick={saveAndContinue} disabled={saving}>
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
               Save and continue
             </Button>

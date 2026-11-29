@@ -141,7 +141,6 @@ export function OverviewScreen() {
 
   const newDocumentButton = (
     <Button
-      className="bg-primary text-primary-foreground hover:bg-primary/90"
       onClick={() => setCreateOpen(true)}
     >
       <Plus className="h-4 w-4" /> New document

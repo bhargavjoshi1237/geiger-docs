@@ -74,7 +74,7 @@ function CollectionForm({ collection, onCancel, onSave }) {
         <Button variant="ghost" onClick={onCancel}>
           Cancel
         </Button>
-        <Button className="bg-primary text-primary-foreground hover:bg-primary/90" onClick={submit}>
+        <Button onClick={submit}>
           {editing ? "Save changes" : "Create collection"}
         </Button>
       </DialogFooter>

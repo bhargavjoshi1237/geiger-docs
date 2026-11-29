@@ -53,8 +53,6 @@ import { useWorkspaceUrl } from "@/lib/hooks/use-workspace-url";
 import { useProject } from "@/context/project-context";
 import { isOpenStatus } from "@/lib/signing/model";
 
-const PRIMARY_BUTTON = "bg-primary text-primary-foreground hover:bg-primary/90";
-
 const formatWords = (n) => `${n.toLocaleString()} ${n === 1 ? "word" : "words"}`;
 
 function ShareBadge({ mode }) {
@@ -346,7 +344,7 @@ export function DocumentsScreen() {
         title="Documents"
         description="Every document in this project. Search, filter by status, collection or sharing, and open one to edit."
         actions={
-          <Button className={PRIMARY_BUTTON} onClick={() => setCreateOpen(true)}>
+          <Button onClick={() => setCreateOpen(true)}>
             <Plus className="h-4 w-4" /> New document
           </Button>
         }
@@ -390,7 +388,7 @@ export function DocumentsScreen() {
                   title="No documents yet"
                   description="Write your first document, or start from a template."
                   action={
-                    <Button className={PRIMARY_BUTTON} onClick={() => setCreateOpen(true)}>
+                    <Button onClick={() => setCreateOpen(true)}>
                       <Plus className="h-4 w-4" /> New document
                     </Button>
                   }

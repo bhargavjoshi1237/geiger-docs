@@ -26,7 +26,6 @@ import { MAX_RECIPIENTS, RECIPIENT_ROLES, validateRecipients } from "@/lib/signi
 import { parseFieldTokens, validateFieldTokens } from "@/lib/signing/fields";
 import { apiRequest, apiUrl } from "@/lib/client/api";
 
-const PRIMARY = "bg-primary text-primary-foreground hover:bg-primary/90";
 const CONFLICT_MESSAGE = "This document already has an open signing request.";
 const NOT_CONFIGURED_MESSAGE = "Signing isn't set up yet. Ask an admin to connect Documenso and its webhook.";
 
@@ -357,7 +356,7 @@ export function SendForSignatureDialog({ open, onOpenChange, document, onSent, o
             <Button variant="ghost" onClick={() => handleOpenChange(false)} disabled={pending}>
               Cancel
             </Button>
-            <Button className={PRIMARY} onClick={submit} disabled={pending}>
+            <Button onClick={submit} disabled={pending}>
               {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
               Send for signature
             </Button>
