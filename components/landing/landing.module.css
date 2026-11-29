@@ -1,0 +1,241 @@
+/* Landing page styles, shared rhythm with the Geiger Events landing. Colours come from the suite theme tokens so the page follows light/dark. */
+.page {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), sans-serif;
+  overflow: clip;
+  isolation: isolate;
+  padding-top: calc(48px + var(--geiger-banner-h, 0px));
+}
+.page :is(a, button, summary, [tabindex]):focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; border-radius: 4px; }
+.page section[id] { scroll-margin-top: 72px; }
+.main { position: relative; z-index: 1; }
+.container { width: 100%; max-width: 1152px; margin-inline: auto; padding-inline: 24px; }
+.skipLink { position: fixed; top: -100px; left: 16px; z-index: 100; padding: 10px 16px; border-radius: 8px; background: var(--primary); color: var(--primary-foreground); font-size: 14px; }
+.skipLink:focus { top: 60px; }
+
+/* Buttons and links */
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 32px; }
+.primaryButton, .secondaryButton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding-inline: 22px; border-radius: 999px; font-size: 15px; font-weight: 500; transition: background-color .15s, border-color .15s, color .15s; cursor: pointer; }
+.primaryButton { background: var(--primary); color: var(--primary-foreground); }
+.primaryButton:hover { background: color-mix(in oklab, var(--primary) 88%, transparent); }
+.secondaryButton { border: 1px solid var(--border); color: var(--foreground); }
+.secondaryButton:hover { background: var(--accent); border-color: var(--border-strong); }
+.textLink { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: var(--foreground); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 4px; transition: text-decoration-color .15s; }
+.textLink:hover { text-decoration-color: currentColor; }
+
+/* Hero: an inset panel whose footer is the page's table of contents */
+.heroPanel { --hero-surface: color-mix(in oklab, var(--foreground) 3%, var(--background)); position: relative; isolation: isolate; margin: 12px 12px 0; border: 1px solid transparent; border-radius: 24px; background: linear-gradient(to bottom, var(--background), var(--hero-surface) 160px) border-box; }
+/* The visible border fades in from the top so the panel doesn't draw a second line under the header */
+.heroPanel::before { content: ""; position: absolute; inset: -1px; border: 1px solid var(--border); border-radius: inherit; pointer-events: none; mask-image: linear-gradient(to bottom, transparent, #000 160px); }
+.hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 48px; padding-block: 88px 64px; }
+.heroTitle { font-size: clamp(35px, 4.5vw, 56px); font-weight: 600; line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; }
+.heroDescription { max-width: 500px; margin-top: 24px; font-size: 17px; line-height: 1.6; color: var(--muted-foreground); }
+.heroContents { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; padding-block: 18px 20px; border-top: 1px solid var(--border); font-size: 14px; }
+.heroContents > span { font-weight: 500; }
+.heroContents a { display: inline-flex; align-items: baseline; gap: 8px; color: var(--muted-foreground); transition: color .15s; }
+.heroContents a small { font-family: var(--font-geist-mono), monospace; font-size: 11px; color: var(--text-tertiary); }
+.heroContents a:hover { color: var(--foreground); }
+.heroContentsArrow { margin-left: auto; color: var(--muted-foreground); }
+
+/* Hero document: inverted against the page so it reads as a printed sheet in both themes */
+.docScene { position: relative; display: flex; justify-content: center; padding-block: 24px 40px; }
+.docBack { position: absolute; top: 44px; left: 50%; width: 300px; height: 392px; margin-left: -124px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-subtle); transform: rotate(5deg); }
+.docBackLabel { position: absolute; inset: auto 22px 18px; padding-top: 12px; border-top: 1px solid var(--border-strong); }
+.docBackLabel small { display: block; font-size: 11px; color: var(--muted-foreground); }
+.docBackLabel strong { display: block; margin-top: 2px; font-family: var(--font-geist-mono), monospace; font-size: 12px; font-weight: 500; }
+.doc { position: relative; width: 300px; padding: 22px 22px 20px; border-radius: 12px; background: var(--foreground); color: var(--background); filter: drop-shadow(0 18px 22px rgb(0 0 0 / .3)); transform: rotate(-3deg); }
+/* Dog-eared corner */
+.doc::after { content: ""; position: absolute; top: 0; right: 0; width: 26px; height: 26px; border-radius: 0 12px 0 6px; background: linear-gradient(225deg, var(--background) 50%, color-mix(in oklab, var(--background) 30%, var(--foreground)) 50%); }
+.docIssuer { display: flex; align-items: center; justify-content: space-between; padding-right: 26px; font-size: 12px; font-weight: 600; }
+.docIssuer > span { display: inline-flex; align-items: center; gap: 8px; }
+.docIssuer small { font-family: var(--font-geist-mono), monospace; font-size: 11px; font-weight: 500; opacity: .65; }
+.docTitle { margin-top: 30px; font-size: 30px; font-weight: 600; line-height: 1.05; letter-spacing: -0.03em; }
+.docMeta { margin-top: 10px; font-size: 13px; opacity: .7; }
+.docBody { display: grid; gap: 7px; margin-top: 20px; }
+.docBody strong { margin-top: 6px; font-size: 12px; font-weight: 600; }
+.docBody i { display: block; width: var(--w, 100%); height: 6px; border-radius: 3px; background: currentColor; opacity: .16; }
+.docSigners { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 22px; }
+.docSigners > div { padding-top: 6px; border-top: 1.5px solid color-mix(in oklab, var(--background) 45%, transparent); }
+.docSigners dt { font-size: 11px; opacity: .6; }
+.docSigners dd { margin-top: 2px; font-family: var(--font-geist-mono), monospace; font-size: 12px; font-weight: 500; }
+.docSignature { display: block; height: 26px; margin-bottom: 2px; }
+.docSignature path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.docStamp { position: absolute; top: 96px; right: -26px; display: flex; flex-direction: column; align-items: center; padding: 8px 12px; border: 2px solid var(--foreground); border-radius: 8px; background: var(--background); color: var(--foreground); transform: rotate(9deg); box-shadow: 0 8px 20px -10px rgb(0 0 0 / .35); }
+.docStamp strong { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; }
+.docStamp span { margin-top: 2px; font-family: var(--font-geist-mono), monospace; font-size: 11px; color: var(--muted-foreground); }
+.docComment { position: absolute; bottom: 8px; left: calc(50% - 214px); display: flex; gap: 10px; width: 220px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--popover); color: var(--foreground); transform: rotate(-1deg); box-shadow: 0 18px 40px -18px rgb(0 0 0 / .55); }
+.docComment > span { display: grid; flex-shrink: 0; place-items: center; width: 26px; height: 26px; border-radius: 999px; background: var(--accent); font-size: 10px; font-weight: 600; }
+.docComment small { display: block; font-size: 11px; color: var(--muted-foreground); }
+.docComment p { margin-top: 2px; font-size: 12px; line-height: 1.45; }
+
+/* Section scaffolding */
+.section { padding-top: 112px; }
+.sectionHeading { max-width: 720px; margin-bottom: 40px; }
+.sectionTitle { font-size: clamp(28px, 3.1vw, 40px); font-weight: 600; line-height: 1.12; letter-spacing: -0.03em; text-wrap: balance; }
+.sectionDescription { max-width: 600px; margin-top: 14px; font-size: 16px; line-height: 1.65; color: var(--muted-foreground); }
+
+/* Showcase: numbered rail whose active row fills while its preview plays, beside an open stage */
+.showcase { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 500px); column-gap: 72px; align-items: start; }
+.showcase > * { grid-column: 1; }
+.showcaseRail { margin-top: 40px; }
+.showcase > .showcaseStage { grid-column: 2; grid-row: 2 / span 3; }
+.showcaseList { display: flex; flex-direction: column; border-bottom: 1px solid var(--border); }
+.showcaseItem { position: relative; border-top: 1px solid var(--border); }
+.showcaseProgress { position: absolute; left: 0; top: -1px; width: 100%; height: 1px; background: var(--foreground); transform: scaleX(0); transform-origin: left; opacity: 0; transition: opacity .3s; }
+.showcaseItem[data-active="true"] .showcaseProgress { opacity: 1; animation: showcaseFill var(--step-ms) linear forwards; }
+.showcase[data-paused="true"] .showcaseProgress { animation-play-state: paused; }
+.showcaseItem > button { display: flex; width: 100%; align-items: baseline; gap: 16px; padding: 22px 0; text-align: left; font-size: 17px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; color: var(--muted-foreground); cursor: pointer; transition: color .2s; }
+.showcaseItem > button:hover { color: var(--foreground); }
+.showcaseItem > button > span { width: 20px; flex-shrink: 0; font-family: var(--font-geist-mono), monospace; font-size: 12px; font-weight: 400; color: var(--muted-foreground); }
+.showcaseBody { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .55s cubic-bezier(.2,.7,.2,1); }
+.showcaseBody > div { min-height: 0; overflow: hidden; }
+.showcaseBody > div > div { max-width: 500px; padding: 0 0 28px 36px; opacity: 0; transition: opacity .45s; }
+.showcaseBody h3 { font-size: 24px; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; }
+.showcaseBody p { margin-top: 10px; font-size: 15px; line-height: 1.6; color: var(--muted-foreground); text-wrap: pretty; }
+.showcaseBody ul { display: grid; gap: 8px; margin-top: 18px; padding: 0; list-style: none; }
+.showcaseBody li { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 20px; }
+.showcaseBody li svg { flex-shrink: 0; color: var(--muted-foreground); }
+.showcaseItem[data-active="true"] .showcaseBody > div > div { opacity: 1; }
+.showcaseItem[data-active="true"] > button { color: var(--foreground); }
+.showcaseItem[data-active="true"] .showcaseBody { grid-template-rows: 1fr; }
+.showcase > .textLink { justify-self: start; margin-top: 28px; }
+.showcaseStage { display: flex; flex-direction: column; align-items: flex-end; }
+.showcaseScene { width: 100%; max-width: 500px; animation: showcaseEnter .6s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes showcaseFill { to { transform: scaleX(1); } }
+@keyframes showcaseEnter { from { opacity: 0; transform: translateY(12px) scale(.985); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* Preview cards: example workspace UI drawn with suite tokens */
+.preview { display: flex; flex-direction: column; min-height: 440px; overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: var(--card); box-shadow: 0 24px 60px -30px rgb(0 0 0 / .45); font-size: 13px; }
+.previewBar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--muted-foreground); font-size: 12px; }
+.previewBar strong { color: var(--foreground); font-weight: 500; font-size: 13px; }
+.previewBody { flex: 1; padding: 16px; }
+.previewFoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 12px; }
+.previewNote { color: var(--text-tertiary); font-size: 11px; }
+/* Each child rises in turn; --d is its stagger index */
+.rise > * { animation: rise .5s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--d, 0) * 110ms + 150ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.code { font-family: var(--font-geist-mono), monospace; font-size: 12.5px; line-height: 1.85; }
+.code .mdMark { color: var(--muted-foreground); }
+.code .mdField { padding: 1px 4px; border-radius: 4px; background: color-mix(in oklab, var(--primary) 10%, transparent); }
+.caret { display: inline-block; width: 1.5px; height: 1.05em; margin-left: 1px; vertical-align: text-bottom; background: var(--foreground); animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+.typed { display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; animation: typed 1.6s steps(var(--chars)) 1.1s both; }
+@keyframes typed { from { width: 0; } to { width: calc(var(--chars) * 1ch); } }
+
+/* Document lifecycle */
+.journeySection { margin-top: 112px; padding-block: 88px; border-block: 1px solid var(--border); background: var(--surface-subtle); }
+.journeyLayout { display: grid; grid-template-columns: 36% 1fr; gap: 64px; }
+.journeyStep { display: block; font-size: 13px; color: var(--muted-foreground); }
+.journeyCopy h3 { margin-top: 10px; font-size: 24px; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; }
+.journeyCopy p { min-height: 78px; margin-top: 12px; font-size: 15px; line-height: 1.65; color: var(--muted-foreground); }
+.journeyCopy .textLink { margin-top: 20px; }
+.journeyDiagram { align-self: center; min-width: 0; }
+.journeySteps { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+.journeySteps::before { content: ""; position: absolute; top: 24px; left: 12.5%; right: 12.5%; height: 1px; background: var(--border-strong); }
+.journeySteps button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 13px; color: var(--muted-foreground); cursor: pointer; }
+.journeySteps button[aria-pressed="true"] { color: var(--foreground); font-weight: 500; }
+.journeyNode { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--border-strong); border-radius: 50%; background: var(--background); color: var(--foreground); transition: background-color .3s, border-color .3s, color .3s; }
+.journeyLine { position: absolute; top: 24px; left: 12.5%; width: calc(75% * var(--journey-fill)); height: 1px; background: var(--foreground); transition: width .6s cubic-bezier(.45, 0, .2, 1); }
+.journeyTimer { position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); transform: rotate(-90deg); pointer-events: none; }
+.journeyTimer circle { fill: none; stroke: var(--foreground); stroke-width: 1.5; stroke-dasharray: 157.1; stroke-dashoffset: 157.1; animation-name: journeyTimer; animation-timing-function: linear; animation-fill-mode: forwards; }
+.journeySteps button[aria-pressed="true"] .journeyNode { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+.journeyRecord { border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.journeyRecordTop, .journeyRecordBottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; font-size: 12px; color: var(--muted-foreground); }
+.journeyRecordTop { border-bottom: 1px solid var(--border); }
+.journeyRecordBottom { border-top: 1px solid var(--border); }
+.journeyRecordBody { display: flex; align-items: center; gap: 16px; min-height: 104px; padding: 22px 18px; }
+.journeyRecordIcon { display: grid; flex-shrink: 0; place-items: center; width: 48px; height: 48px; border: 1px solid var(--border); border-radius: 10px; background: var(--muted); }
+.journeyRecordBody div > span { display: block; font-size: 13px; color: var(--muted-foreground); }
+.journeyRecordBody strong { display: block; margin-top: 4px; font-family: var(--font-geist-mono), monospace; font-size: 14px; font-weight: 500; }
+@keyframes journeyTimer { to { stroke-dashoffset: 0; } }
+
+/* Use cases */
+.formatCards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.formatCard { min-width: 0; }
+.formatCard h3 { margin-top: 20px; font-size: 18px; font-weight: 600; letter-spacing: -0.015em; }
+.formatCard > p { max-width: 320px; margin-top: 8px; font-size: 15px; line-height: 1.6; color: var(--muted-foreground); }
+.formatArt { position: relative; display: flex; align-items: center; justify-content: center; height: 230px; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-subtle); color: var(--foreground); }
+/* A small sheet used by every card's art */
+.sheet { position: absolute; display: flex; flex-direction: column; gap: 6px; width: 112px; height: 146px; padding: 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--card); box-shadow: -6px 8px 20px -8px rgb(0 0 0 / .3); }
+.sheet > b { margin-bottom: 4px; font-size: 11px; font-weight: 600; line-height: 1.2; }
+.sheet > i { display: block; width: var(--w, 100%); height: 4px; border-radius: 2px; background: currentColor; opacity: .14; }
+.sheetInverse { border-color: var(--foreground); background: var(--foreground); color: var(--background); }
+.handbookArt .sheet { transform: translateX(calc((var(--i) - 1) * 62px)) rotate(calc((var(--i) - 1) * 9deg)) translateY(calc((1 - var(--i)) * 6px)); }
+.handbookArt .sheet:nth-child(2) { z-index: 1; }
+.contractArt .sheet { width: 150px; height: 186px; }
+.contractArt .sheet svg { margin-top: auto; height: 28px; }
+.contractArt .sheet path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.contractArt .sheet > span { padding-top: 5px; border-top: 1px solid color-mix(in oklab, var(--background) 45%, transparent); font-size: 10px; opacity: .7; }
+.contractArt > em { position: absolute; top: 34px; right: calc(50% - 116px); z-index: 1; padding: 4px 9px; border: 1.5px solid var(--foreground); border-radius: 6px; background: var(--background); font-size: 11px; font-style: normal; font-weight: 600; transform: rotate(8deg); }
+.templateArt .sheet { box-shadow: none; }
+.templateArt .sheet:first-child { left: calc(50% - 132px); border-style: dashed; background: transparent; }
+.templateArt .sheet:first-child > i { opacity: .1; }
+.templateArt .sheet:first-child > span { margin-top: 2px; padding: 2px 5px; border-radius: 4px; background: color-mix(in oklab, var(--foreground) 7%, transparent); font-family: var(--font-geist-mono), monospace; font-size: 9px; color: var(--muted-foreground); }
+.templateArt .sheet:not(:first-child) { left: calc(50% + 20px + var(--i) * 10px); top: calc(42px + var(--i) * 12px); box-shadow: -6px 8px 20px -8px rgb(0 0 0 / .3); }
+.templateArt > svg { position: absolute; left: calc(50% - 12px); color: var(--muted-foreground); }
+
+/* FAQ */
+.faqSection { display: grid; grid-template-columns: 36% 1fr; gap: 64px; padding-bottom: 112px; }
+.faqSection .textLink { margin-top: 20px; }
+.faq { border-bottom: 1px solid var(--border); }
+.faq:first-child { border-top: 1px solid var(--border); }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 20px; font-size: 16px; font-weight: 500; list-style: none; cursor: pointer; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary svg { flex-shrink: 0; color: var(--muted-foreground); transition: transform .2s; }
+.faq[open] summary svg { transform: rotate(45deg); }
+.faq p { padding: 0 32px 22px 0; font-size: 15px; line-height: 1.7; color: var(--muted-foreground); }
+
+/* Closing CTA's floating pages */
+.drift { animation: drift ease-in-out infinite; }
+@keyframes drift { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+
+@media (max-width: 1024px) {
+  .showcase { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); column-gap: 48px; }
+  .hero { grid-template-columns: 1fr; gap: 40px; padding-block: 64px 48px; }
+  .heroDescription { max-width: 560px; }
+  .journeyLayout { gap: 36px; }
+  .formatCards { gap: 18px; }
+  .formatArt { height: 210px; }
+  .faqSection { gap: 36px; }
+}
+@media (max-width: 800px) {
+  .showcase { grid-template-columns: 1fr; }
+  .showcase > .showcaseStage { grid-column: 1; grid-row: auto; margin-top: 40px; }
+  .showcaseStage { align-items: center; }
+  .section { padding-top: 80px; }
+  .journeySection { margin-top: 80px; padding-block: 64px; }
+  .journeyLayout { grid-template-columns: 1fr; }
+  .journeyCopy p { min-height: 0; }
+  .formatCards { grid-template-columns: 1fr; gap: 36px; }
+  .faqSection { grid-template-columns: 1fr; gap: 28px; padding-bottom: 80px; }
+}
+@media (max-width: 520px) {
+  .showcaseBody > div > div { padding-left: 0; }
+  .container { padding-inline: 16px; }
+  .hero { padding-block: 40px 32px; }
+  .heroPanel { margin: 8px 8px 0; border-radius: 18px; }
+  .heroContents { flex-wrap: nowrap; overflow-x: auto; gap: 18px; padding-block: 14px 16px; white-space: nowrap; scrollbar-width: none; }
+  .heroContentsArrow { display: none; }
+  .heroDescription { font-size: 16px; }
+  .actions > * { flex: 1 1 auto; }
+  .doc, .docBack { width: 256px; }
+  .docBack { height: 360px; margin-left: -106px; }
+  .docTitle { font-size: 25px; margin-top: 24px; }
+  .docStamp { right: -14px; padding: 6px 10px; }
+  .docStamp strong { font-size: 12px; }
+  .docComment { left: 8px; width: 196px; }
+  .preview { min-height: 400px; }
+  .journeySteps { gap: 6px; }
+  .journeySteps button { font-size: 12px; }
+  .journeyNode { width: 44px; height: 44px; }
+  .journeySteps::before, .journeyLine { top: 22px; }
+  .journeyRecordBottom > span:last-child { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page *, .page *::before, .page *::after { transition-duration: 0s !important; }
+  .showcaseScene, .rise > *, .caret, .typed, .drift { animation: none !important; }
+  .typed { width: auto; }
+  /* No autoplay: the active row shows a full line and stays put until picked */
+  .showcaseItem[data-active="true"] .showcaseProgress { animation: none; transform: none; }
+}
